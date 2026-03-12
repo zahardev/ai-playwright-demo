@@ -80,3 +80,7 @@ TestAIPlaywright/
 ├── .claude/                 # Skills, agents, configuration
 └── .aicontext/              # AI workflow context & rules
 ```
+
+## Inspiration
+
+This project was inspired by [Chase AI](https://www.youtube.com/@ChaseAI)'s video: [https://www.youtube.com/watch?v=I9kO6-yPkfM](https://www.youtube.com/watch?v=I9kO6-yPkfM)
