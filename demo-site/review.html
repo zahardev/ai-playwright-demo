@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign Up — Review</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+
+      <!-- Progress Bar -->
+      <div class="progress-bar">
+        <div class="track"></div>
+        <div class="progress-step">
+          <div class="circle">1</div>
+          <div class="label">Personal</div>
+        </div>
+        <div class="progress-step">
+          <div class="circle">2</div>
+          <div class="label">Preferences</div>
+        </div>
+        <div class="progress-step">
+          <div class="circle">3</div>
+          <div class="label">Account</div>
+        </div>
+        <div class="progress-step">
+          <div class="circle">4</div>
+          <div class="label">Review</div>
+        </div>
+      </div>
+
+      <h1 class="form-title">Review Your Information</h1>
+      <p class="form-subtitle">Please verify everything looks correct before submitting.</p>
+
+      <!-- Personal Info Section -->
+      <div class="review-section">
+        <div class="section-header">
+          <span class="section-title">Personal Information</span>
+          <a href="index.html" class="edit-link">Edit</a>
+        </div>
+        <div id="review-personal"></div>
+      </div>
+
+      <!-- Preferences Section -->
+      <div class="review-section">
+        <div class="section-header">
+          <span class="section-title">Preferences</span>
+          <a href="preferences.html" class="edit-link">Edit</a>
+        </div>
+        <div id="review-preferences"></div>
+      </div>
+
+      <!-- Account Section -->
+      <div class="review-section">
+        <div class="section-header">
+          <span class="section-title">Account</span>
+          <a href="account.html" class="edit-link">Edit</a>
+        </div>
+        <div id="review-account"></div>
+      </div>
+
+      <!-- Buttons -->
+      <div class="btn-row">
+        <button type="button" class="btn btn-secondary" id="backBtn">← Back</button>
+        <button type="button" class="btn btn-primary" id="submitBtn">Submit Registration</button>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const frequencyLabels = ['Never', 'Monthly', 'Weekly', 'Twice a week', 'Daily'];
+
+      function renderItems(containerId, items) {
+        const container = document.getElementById(containerId);
+        container.innerHTML = items
+          .filter(item => item.value)
+          .map(item => `
+            <div class="review-item">
+              <span class="review-label">${item.label}</span>
+              <span class="review-value">${escapeHtml(String(item.value))}</span>
+            </div>
+          `).join('');
+      }
+
+      function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+      }
+
+      // -- Personal Info --
+      const personal = WizardApp.getPageData('personal');
+      renderItems('review-personal', [
+        { label: 'Name', value: [personal.firstName, personal.lastName].filter(Boolean).join(' ') },
+        { label: 'Email', value: personal.email },
+        { label: 'Phone', value: personal.phone },
+        { label: 'Date of Birth', value: personal.dob ? new Date(personal.dob + 'T00:00:00').toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '' },
+        { label: 'Gender', value: personal.gender }
+      ]);
+
+      // -- Preferences --
+      const prefs = WizardApp.getPageData('preferences');
+      const roleName = prefs.role === 'Other' ? prefs.otherRole : prefs.role;
+      const interests = Array.isArray(prefs.interests) ? prefs.interests.join(', ') : prefs.interests || '';
+      renderItems('review-preferences', [
+        { label: 'Role', value: roleName },
+        { label: 'Experience', value: prefs.experience },
+        { label: 'Interests', value: interests },
+        { label: 'Newsletter', value: frequencyLabels[prefs.frequency] || 'Weekly' },
+        { label: 'Bio', value: prefs.bio }
+      ]);
+
+      // -- Account --
+      const account = WizardApp.getPageData('account');
+      renderItems('review-account', [
+        { label: 'Username', value: account.username },
+        { label: 'Terms Accepted', value: account.terms ? 'Yes' : 'No' }
+      ]);
+
+      // -- Back --
+      document.getElementById('backBtn').addEventListener('click', () => {
+        WizardApp.goPrev();
+      });
+
+      // -- Submit --
+      document.getElementById('submitBtn').addEventListener('click', () => {
+        WizardApp.goTo('success.html');
+      });
+    });
+  </script>
+</body>
+</html>

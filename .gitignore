@@ -1,0 +1,5 @@
+node_modules/
+screenshots/
+.playwright-cli/
+.aicontext/tasks/
+.aicontext/local.md

@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign Up — Account Setup</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+
+      <!-- Progress Bar -->
+      <div class="progress-bar">
+        <div class="track"></div>
+        <div class="progress-step">
+          <div class="circle">1</div>
+          <div class="label">Personal</div>
+        </div>
+        <div class="progress-step">
+          <div class="circle">2</div>
+          <div class="label">Preferences</div>
+        </div>
+        <div class="progress-step">
+          <div class="circle">3</div>
+          <div class="label">Account</div>
+        </div>
+        <div class="progress-step">
+          <div class="circle">4</div>
+          <div class="label">Review</div>
+        </div>
+      </div>
+
+      <h1 class="form-title">Account Setup</h1>
+      <p class="form-subtitle">Secure your account with a username and password.</p>
+
+      <form id="account-form" novalidate>
+        <!-- Username -->
+        <div class="form-group">
+          <label for="username">Username <span class="required">*</span></label>
+          <input type="text" id="username" name="username" placeholder="johndoe42" maxlength="30">
+          <div class="error-message"></div>
+        </div>
+
+        <!-- Password -->
+        <div class="form-group">
+          <label for="password">Password <span class="required">*</span></label>
+          <input type="password" id="password" name="password" placeholder="At least 8 characters">
+          <div class="strength-bar" id="strengthBar">
+            <div class="segment"></div>
+            <div class="segment"></div>
+            <div class="segment"></div>
+            <div class="segment"></div>
+          </div>
+          <div class="strength-label" id="strengthLabel"></div>
+          <div class="error-message"></div>
+        </div>
+
+        <!-- Confirm Password -->
+        <div class="form-group">
+          <label for="confirmPassword">Confirm Password <span class="required">*</span></label>
+          <input type="password" id="confirmPassword" name="confirmPassword" placeholder="Re-enter your password">
+          <div class="error-message"></div>
+        </div>
+
+        <!-- Math CAPTCHA -->
+        <div class="form-group">
+          <label for="captcha">Verify you're human: <strong id="captchaQuestion"></strong> <span class="required">*</span></label>
+          <input type="number" id="captcha" name="captcha" placeholder="Your answer">
+          <div class="error-message"></div>
+        </div>
+
+        <!-- Terms -->
+        <div class="form-group">
+          <div class="terms-check">
+            <input type="checkbox" id="terms" name="terms" value="accepted">
+            <label for="terms">I agree to the <a href="#" onclick="return false;">Terms of Service</a> and <a href="#" onclick="return false;">Privacy Policy</a></label>
+          </div>
+          <div class="error-message"></div>
+        </div>
+
+        <!-- Buttons -->
+        <div class="btn-row">
+          <button type="button" class="btn btn-secondary" id="backBtn">← Back</button>
+          <button type="submit" class="btn btn-primary">Continue →</button>
+        </div>
+      </form>
+
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const form = document.getElementById('account-form');
+      const passwordInput = document.getElementById('password');
+      const confirmInput = document.getElementById('confirmPassword');
+      const strengthBar = document.getElementById('strengthBar');
+      const strengthLabel = document.getElementById('strengthLabel');
+      const captchaQuestion = document.getElementById('captchaQuestion');
+      const captchaInput = document.getElementById('captcha');
+
+      // -- Generate math CAPTCHA --
+      const a = Math.floor(Math.random() * 20) + 1;
+      const b = Math.floor(Math.random() * 20) + 1;
+      const captchaAnswer = a + b;
+      captchaQuestion.textContent = `${a} + ${b} = ?`;
+
+      // -- Password strength indicator --
+      const strengthNames = ['', 'Weak', 'Fair', 'Good', 'Strong'];
+      const strengthClasses = ['', 'weak', 'fair', 'good', 'strong'];
+
+      passwordInput.addEventListener('input', () => {
+        const val = passwordInput.value;
+        const score = WizardApp.validators.passwordStrength(val);
+
+        strengthBar.className = 'strength-bar';
+        if (val.length > 0) {
+          strengthBar.classList.add(strengthClasses[score] || 'weak');
+          strengthLabel.textContent = strengthNames[score] || 'Weak';
+        } else {
+          strengthLabel.textContent = '';
+        }
+
+        // Re-validate confirm if already touched
+        if (confirmInput.classList.contains('error') || confirmInput.classList.contains('valid')) {
+          validateConfirmPassword();
+        }
+      });
+
+      function validateConfirmPassword() {
+        if (!confirmInput.value) return;
+        if (confirmInput.value !== passwordInput.value) {
+          WizardApp.showError('confirmPassword', 'Passwords do not match');
+          return false;
+        }
+        WizardApp.markValid('confirmPassword');
+        return true;
+      }
+
+      confirmInput.addEventListener('blur', validateConfirmPassword);
+      confirmInput.addEventListener('input', () => {
+        if (confirmInput.classList.contains('error')) validateConfirmPassword();
+      });
+
+      // -- Restore saved data --
+      const saved = WizardApp.getPageData('account');
+      if (saved.username) document.getElementById('username').value = saved.username;
+      if (saved.terms) document.getElementById('terms').checked = true;
+
+      // -- Live validation --
+      WizardApp.bindLiveValidation('username', [
+        { type: 'required', message: 'Username is required' },
+        { type: 'minLength', min: 3, message: 'At least 3 characters' }
+      ]);
+      WizardApp.bindLiveValidation('password', [
+        { type: 'required', message: 'Password is required' },
+        { type: 'minLength', min: 8, message: 'At least 8 characters' }
+      ]);
+
+      // -- Back button --
+      document.getElementById('backBtn').addEventListener('click', () => {
+        const data = WizardApp.collectFormData(form);
+        delete data.password;
+        delete data.confirmPassword;
+        WizardApp.savePageData('account', data);
+        WizardApp.goPrev();
+      });
+
+      // -- Submit --
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+
+        let valid = true;
+
+        valid = WizardApp.validateField('username', [
+          { type: 'required', message: 'Username is required' },
+          { type: 'minLength', min: 3, message: 'At least 3 characters' },
+          { type: 'maxLength', max: 30, message: 'Maximum 30 characters' }
+        ]) && valid;
+
+        valid = WizardApp.validateField('password', [
+          { type: 'required', message: 'Password is required' },
+          { type: 'minLength', min: 8, message: 'At least 8 characters' }
+        ]) && valid;
+
+        // Password strength must be at least "fair" (score >= 2)
+        if (passwordInput.value && WizardApp.validators.passwordStrength(passwordInput.value) < 2) {
+          WizardApp.showError('password', 'Password is too weak — add uppercase, numbers, or symbols');
+          valid = false;
+        }
+
+        valid = WizardApp.validateField('confirmPassword', [
+          { type: 'required', message: 'Please confirm your password' },
+          { type: 'match', matchField: 'password', message: 'Passwords do not match' }
+        ]) && valid;
+
+        // CAPTCHA validation
+        if (!captchaInput.value) {
+          WizardApp.showError('captcha', 'Please answer the question');
+          valid = false;
+        } else if (parseInt(captchaInput.value) !== captchaAnswer) {
+          WizardApp.showError('captcha', 'Incorrect answer, try again');
+          valid = false;
+        } else {
+          WizardApp.markValid('captcha');
+        }
+
+        // Terms
+        if (!document.getElementById('terms').checked) {
+          WizardApp.showError('terms', 'You must accept the terms to continue');
+          valid = false;
+        } else {
+          WizardApp.clearError('terms');
+        }
+
+        if (!valid) return;
+
+        const data = WizardApp.collectFormData(form);
+        delete data.password;
+        delete data.confirmPassword;
+        delete data.captcha;
+        WizardApp.savePageData('account', data);
+        WizardApp.goNext();
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign Up — Success</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    .confetti {
+      position: fixed;
+      top: -10px;
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      opacity: 0;
+      animation: confettiFall 3s ease-in forwards;
+    }
+
+    @keyframes confettiFall {
+      0% { opacity: 1; transform: translateY(0) rotate(0deg); }
+      100% { opacity: 0; transform: translateY(100vh) rotate(720deg); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+
+      <div class="success-container">
+        <div class="success-icon">
+          <span class="checkmark">&#10003;</span>
+        </div>
+
+        <h1 class="success-title">Registration Complete!</h1>
+        <p class="success-message">
+          Your account has been created successfully.<br>
+          Welcome aboard — we're glad to have you.
+        </p>
+
+        <div class="success-details" id="summaryDetails"></div>
+
+        <div class="btn-row" style="justify-content: center;">
+          <button type="button" class="btn btn-primary" id="startOverBtn">Start Over</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const personal = WizardApp.getPageData('personal');
+      const prefs = WizardApp.getPageData('preferences');
+      const account = WizardApp.getPageData('account');
+
+      // -- Summary --
+      const details = document.getElementById('summaryDetails');
+      const rows = [
+        { label: 'Name', value: [personal.firstName, personal.lastName].filter(Boolean).join(' ') },
+        { label: 'Email', value: personal.email },
+        { label: 'Username', value: account.username },
+        { label: 'Role', value: prefs.role === 'Other' ? prefs.otherRole : prefs.role }
+      ];
+
+      details.innerHTML = rows
+        .filter(r => r.value)
+        .map(r => `
+          <div class="detail-row">
+            <span class="detail-label">${r.label}</span>
+            <span class="detail-value">${escapeHtml(String(r.value))}</span>
+          </div>
+        `).join('');
+
+      function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+      }
+
+      // -- Confetti --
+      const colors = ['#4f46e5', '#818cf8', '#16a34a', '#f59e0b', '#dc2626', '#22c55e', '#8b5cf6', '#ec4899'];
+      for (let i = 0; i < 40; i++) {
+        const el = document.createElement('div');
+        el.classList.add('confetti');
+        el.style.left = Math.random() * 100 + 'vw';
+        el.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        el.style.animationDelay = Math.random() * 1.5 + 's';
+        el.style.animationDuration = (2 + Math.random() * 2) + 's';
+        el.style.width = (6 + Math.random() * 8) + 'px';
+        el.style.height = (6 + Math.random() * 8) + 'px';
+        document.body.appendChild(el);
+      }
+
+      // -- Start Over --
+      document.getElementById('startOverBtn').addEventListener('click', () => {
+        WizardApp.clearAll();
+        WizardApp.goTo('index.html');
+      });
+    });
+  </script>
+</body>
+</html>

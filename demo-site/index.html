@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign Up — Personal Info</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+
+      <!-- Progress Bar -->
+      <div class="progress-bar">
+        <div class="track"></div>
+        <div class="progress-step">
+          <div class="circle">1</div>
+          <div class="label">Personal</div>
+        </div>
+        <div class="progress-step">
+          <div class="circle">2</div>
+          <div class="label">Preferences</div>
+        </div>
+        <div class="progress-step">
+          <div class="circle">3</div>
+          <div class="label">Account</div>
+        </div>
+        <div class="progress-step">
+          <div class="circle">4</div>
+          <div class="label">Review</div>
+        </div>
+      </div>
+
+      <h1 class="form-title">Personal Information</h1>
+      <p class="form-subtitle">Tell us a bit about yourself to get started.</p>
+
+      <form id="personal-form" novalidate>
+        <!-- First & Last Name -->
+        <div class="form-row">
+          <div class="form-group">
+            <label for="firstName">First Name <span class="required">*</span></label>
+            <input type="text" id="firstName" name="firstName" placeholder="John" maxlength="50">
+            <div class="error-message"></div>
+          </div>
+          <div class="form-group">
+            <label for="lastName">Last Name <span class="required">*</span></label>
+            <input type="text" id="lastName" name="lastName" placeholder="Doe" maxlength="50">
+            <div class="error-message"></div>
+          </div>
+        </div>
+
+        <!-- Email -->
+        <div class="form-group">
+          <label for="email">Email Address <span class="required">*</span></label>
+          <input type="email" id="email" name="email" placeholder="john.doe@example.com">
+          <div class="error-message"></div>
+        </div>
+
+        <!-- Phone -->
+        <div class="form-group">
+          <label for="phone">Phone Number <span class="required">*</span></label>
+          <input type="tel" id="phone" name="phone" placeholder="+1 (555) 123-4567">
+          <div class="error-message"></div>
+        </div>
+
+        <!-- Date of Birth -->
+        <div class="form-group">
+          <label for="dob">Date of Birth <span class="required">*</span></label>
+          <input type="date" id="dob" name="dob">
+          <div class="error-message"></div>
+        </div>
+
+        <!-- Gender -->
+        <div class="form-group">
+          <label>Gender <span class="required">*</span></label>
+          <div class="radio-group">
+            <div class="radio-option">
+              <input type="radio" id="genderMale" name="gender" value="Male">
+              <label for="genderMale">Male</label>
+            </div>
+            <div class="radio-option">
+              <input type="radio" id="genderFemale" name="gender" value="Female">
+              <label for="genderFemale">Female</label>
+            </div>
+            <div class="radio-option">
+              <input type="radio" id="genderOther" name="gender" value="Other">
+              <label for="genderOther">Other</label>
+            </div>
+            <div class="radio-option">
+              <input type="radio" id="genderPreferNot" name="gender" value="Prefer not to say">
+              <label for="genderPreferNot">Prefer not to say</label>
+            </div>
+          </div>
+          <div class="error-message"></div>
+        </div>
+
+        <!-- Buttons -->
+        <div class="btn-row">
+          <div></div>
+          <button type="submit" class="btn btn-primary">Continue →</button>
+        </div>
+      </form>
+
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const form = document.getElementById('personal-form');
+
+      // Restore saved data
+      const saved = WizardApp.getPageData('personal');
+      if (saved.firstName) document.getElementById('firstName').value = saved.firstName;
+      if (saved.lastName) document.getElementById('lastName').value = saved.lastName;
+      if (saved.email) document.getElementById('email').value = saved.email;
+      if (saved.phone) document.getElementById('phone').value = saved.phone;
+      if (saved.dob) document.getElementById('dob').value = saved.dob;
+      if (saved.gender) {
+        const radio = document.querySelector(`input[name="gender"][value="${saved.gender}"]`);
+        if (radio) radio.checked = true;
+      }
+
+      // Live validation
+      WizardApp.bindLiveValidation('firstName', [
+        { type: 'required', message: 'First name is required' },
+        { type: 'minLength', min: 2, message: 'At least 2 characters' }
+      ]);
+      WizardApp.bindLiveValidation('lastName', [
+        { type: 'required', message: 'Last name is required' },
+        { type: 'minLength', min: 2, message: 'At least 2 characters' }
+      ]);
+      WizardApp.bindLiveValidation('email', [
+        { type: 'required', message: 'Email is required' },
+        { type: 'email', message: 'Enter a valid email address' }
+      ]);
+      WizardApp.bindLiveValidation('phone', [
+        { type: 'required', message: 'Phone number is required' },
+        { type: 'phone', message: 'Enter a valid phone number (e.g. +1 555 123-4567)' }
+      ]);
+      WizardApp.bindLiveValidation('dob', [
+        { type: 'required', message: 'Date of birth is required' }
+      ]);
+
+      // Submit
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+
+        let valid = true;
+
+        valid = WizardApp.validateField('firstName', [
+          { type: 'required', message: 'First name is required' },
+          { type: 'minLength', min: 2, message: 'At least 2 characters' }
+        ]) && valid;
+
+        valid = WizardApp.validateField('lastName', [
+          { type: 'required', message: 'Last name is required' },
+          { type: 'minLength', min: 2, message: 'At least 2 characters' }
+        ]) && valid;
+
+        valid = WizardApp.validateField('email', [
+          { type: 'required', message: 'Email is required' },
+          { type: 'email', message: 'Enter a valid email address' }
+        ]) && valid;
+
+        valid = WizardApp.validateField('phone', [
+          { type: 'required', message: 'Phone number is required' },
+          { type: 'phone', message: 'Enter a valid phone number (e.g. +1 555 123-4567)' }
+        ]) && valid;
+
+        valid = WizardApp.validateField('dob', [
+          { type: 'required', message: 'Date of birth is required' }
+        ]) && valid;
+
+        valid = WizardApp.validateRadioGroup('gender', 'Please select your gender') && valid;
+
+        if (!valid) return;
+
+        WizardApp.savePageData('personal', WizardApp.collectFormData(form));
+        WizardApp.goNext();
+      });
+    });
+  </script>
+</body>
+</html>

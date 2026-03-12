@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign Up — Preferences</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+
+      <!-- Progress Bar -->
+      <div class="progress-bar">
+        <div class="track"></div>
+        <div class="progress-step">
+          <div class="circle">1</div>
+          <div class="label">Personal</div>
+        </div>
+        <div class="progress-step">
+          <div class="circle">2</div>
+          <div class="label">Preferences</div>
+        </div>
+        <div class="progress-step">
+          <div class="circle">3</div>
+          <div class="label">Account</div>
+        </div>
+        <div class="progress-step">
+          <div class="circle">4</div>
+          <div class="label">Review</div>
+        </div>
+      </div>
+
+      <h1 class="form-title">Your Preferences</h1>
+      <p class="form-subtitle">Customize your experience to match your interests.</p>
+
+      <form id="preferences-form" novalidate>
+        <!-- Role dropdown -->
+        <div class="form-group">
+          <label for="role">Your Role <span class="required">*</span></label>
+          <select id="role" name="role">
+            <option value="">Select your role...</option>
+            <option value="Developer">Developer</option>
+            <option value="Designer">Designer</option>
+            <option value="Product Manager">Product Manager</option>
+            <option value="QA Engineer">QA Engineer</option>
+            <option value="DevOps">DevOps</option>
+            <option value="Other">Other (please specify)</option>
+          </select>
+          <div class="error-message"></div>
+        </div>
+
+        <!-- Conditional "Other" field -->
+        <div class="conditional-field" id="otherRoleWrapper">
+          <div class="form-group">
+            <label for="otherRole">Specify Your Role <span class="required">*</span></label>
+            <input type="text" id="otherRole" name="otherRole" placeholder="e.g. Data Scientist">
+            <div class="error-message"></div>
+          </div>
+        </div>
+
+        <!-- Experience level dropdown -->
+        <div class="form-group">
+          <label for="experience">Experience Level <span class="required">*</span></label>
+          <select id="experience" name="experience">
+            <option value="">Select experience level...</option>
+            <option value="Junior">Junior (0–2 years)</option>
+            <option value="Mid">Mid (2–5 years)</option>
+            <option value="Senior">Senior (5–10 years)</option>
+            <option value="Lead">Lead / Principal (10+ years)</option>
+          </select>
+          <div class="error-message"></div>
+        </div>
+
+        <!-- Interests checkboxes -->
+        <div class="form-group">
+          <label>Topics of Interest <span class="required">*</span></label>
+          <div class="checkbox-group">
+            <div class="checkbox-option">
+              <input type="checkbox" id="intAI" name="interests" value="AI & Machine Learning">
+              <label for="intAI">AI & ML</label>
+            </div>
+            <div class="checkbox-option">
+              <input type="checkbox" id="intWeb" name="interests" value="Web Development">
+              <label for="intWeb">Web Dev</label>
+            </div>
+            <div class="checkbox-option">
+              <input type="checkbox" id="intMobile" name="interests" value="Mobile Development">
+              <label for="intMobile">Mobile</label>
+            </div>
+            <div class="checkbox-option">
+              <input type="checkbox" id="intCloud" name="interests" value="Cloud & Infrastructure">
+              <label for="intCloud">Cloud</label>
+            </div>
+            <div class="checkbox-option">
+              <input type="checkbox" id="intSecurity" name="interests" value="Security">
+              <label for="intSecurity">Security</label>
+            </div>
+            <div class="checkbox-option">
+              <input type="checkbox" id="intData" name="interests" value="Data Engineering">
+              <label for="intData">Data</label>
+            </div>
+          </div>
+          <div class="error-message"></div>
+        </div>
+
+        <!-- Newsletter frequency range slider -->
+        <div class="form-group">
+          <label for="frequency">Newsletter Frequency</label>
+          <div class="range-container">
+            <input type="range" id="frequency" name="frequency" min="0" max="4" step="1" value="2">
+            <div class="range-value" id="frequencyLabel">Weekly</div>
+          </div>
+        </div>
+
+        <!-- Bio textarea -->
+        <div class="form-group">
+          <label for="bio">Short Bio</label>
+          <textarea id="bio" name="bio" placeholder="Tell us about yourself in a few sentences..." maxlength="300"></textarea>
+          <div class="error-message"></div>
+          <div class="mt-sm" style="font-size: 0.75rem; color: var(--gray-400); text-align: right;">
+            <span id="bioCount">0</span> / 300
+          </div>
+        </div>
+
+        <!-- Buttons -->
+        <div class="btn-row">
+          <button type="button" class="btn btn-secondary" id="backBtn">← Back</button>
+          <button type="submit" class="btn btn-primary">Continue →</button>
+        </div>
+      </form>
+
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const form = document.getElementById('preferences-form');
+      const roleSelect = document.getElementById('role');
+      const otherRoleWrapper = document.getElementById('otherRoleWrapper');
+      const frequencySlider = document.getElementById('frequency');
+      const frequencyLabel = document.getElementById('frequencyLabel');
+      const bioField = document.getElementById('bio');
+      const bioCount = document.getElementById('bioCount');
+
+      const frequencyLabels = ['Never', 'Monthly', 'Weekly', 'Twice a week', 'Daily'];
+
+      // -- Conditional "Other" role field --
+      roleSelect.addEventListener('change', () => {
+        if (roleSelect.value === 'Other') {
+          otherRoleWrapper.classList.add('visible');
+        } else {
+          otherRoleWrapper.classList.remove('visible');
+          document.getElementById('otherRole').value = '';
+          WizardApp.clearError('otherRole');
+        }
+      });
+
+      // -- Range slider label --
+      function updateFrequencyLabel() {
+        frequencyLabel.textContent = frequencyLabels[frequencySlider.value];
+      }
+      frequencySlider.addEventListener('input', updateFrequencyLabel);
+
+      // -- Bio character count --
+      bioField.addEventListener('input', () => {
+        bioCount.textContent = bioField.value.length;
+      });
+
+      // -- Restore saved data --
+      const saved = WizardApp.getPageData('preferences');
+      if (saved.role) {
+        roleSelect.value = saved.role;
+        if (saved.role === 'Other') {
+          otherRoleWrapper.classList.add('visible');
+          if (saved.otherRole) document.getElementById('otherRole').value = saved.otherRole;
+        }
+      }
+      if (saved.experience) document.getElementById('experience').value = saved.experience;
+      if (saved.interests) {
+        const interests = Array.isArray(saved.interests) ? saved.interests : [saved.interests];
+        interests.forEach(val => {
+          const cb = document.querySelector(`input[name="interests"][value="${val}"]`);
+          if (cb) cb.checked = true;
+        });
+      }
+      if (saved.frequency != null) {
+        frequencySlider.value = saved.frequency;
+        updateFrequencyLabel();
+      }
+      if (saved.bio) {
+        bioField.value = saved.bio;
+        bioCount.textContent = saved.bio.length;
+      }
+
+      // -- Live validation --
+      WizardApp.bindLiveValidation('role', [
+        { type: 'required', message: 'Please select your role' }
+      ]);
+      WizardApp.bindLiveValidation('experience', [
+        { type: 'required', message: 'Please select your experience level' }
+      ]);
+
+      // -- Back button --
+      document.getElementById('backBtn').addEventListener('click', () => {
+        WizardApp.savePageData('preferences', WizardApp.collectFormData(form));
+        WizardApp.goPrev();
+      });
+
+      // -- Submit --
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+
+        let valid = true;
+
+        valid = WizardApp.validateField('role', [
+          { type: 'required', message: 'Please select your role' }
+        ]) && valid;
+
+        if (roleSelect.value === 'Other') {
+          valid = WizardApp.validateField('otherRole', [
+            { type: 'required', message: 'Please specify your role' },
+            { type: 'minLength', min: 2, message: 'At least 2 characters' }
+          ]) && valid;
+        }
+
+        valid = WizardApp.validateField('experience', [
+          { type: 'required', message: 'Please select your experience level' }
+        ]) && valid;
+
+        // Validate at least one interest checked
+        const checkedInterests = document.querySelectorAll('input[name="interests"]:checked');
+        if (checkedInterests.length === 0) {
+          const group = document.querySelector('.checkbox-group').closest('.form-group');
+          const errorEl = group.querySelector('.error-message');
+          errorEl.textContent = 'Select at least one topic';
+          errorEl.classList.add('visible');
+          valid = false;
+        } else {
+          const group = document.querySelector('.checkbox-group').closest('.form-group');
+          const errorEl = group.querySelector('.error-message');
+          errorEl.classList.remove('visible');
+        }
+
+        if (saved.bio && saved.bio.length > 300) {
+          WizardApp.showError('bio', 'Maximum 300 characters');
+          valid = false;
+        }
+
+        if (!valid) return;
+
+        WizardApp.savePageData('preferences', WizardApp.collectFormData(form));
+        WizardApp.goNext();
+      });
+    });
+  </script>
+</body>
+</html>
